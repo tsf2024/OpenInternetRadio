@@ -1,0 +1,23 @@
+{
+  "volume": 70,
+  "muted": false,
+  "autoplay": true,
+  "stations": [
+    {
+      "name": "Radio 357",
+      "url": "https://stream.radio357.pl/"
+    },
+    {
+      "name": "Radio RAM",
+      "url": "http://stream4.nadaje.com:9220/ram"
+    },
+    {
+      "name": "Radio Wrocław",
+      "url": "http://stream4.nadaje.com:9240/prw"
+    }
+  ],
+  "last_station": 0,
+  "theme": "dark",
+  "compact_mode": false,
+  "always_on_top": false
+}

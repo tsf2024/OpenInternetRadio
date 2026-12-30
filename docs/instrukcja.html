@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internet Radio — Instrukcja użytkownika</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8f9fc;
+      --border: #dfe4ee;
+      --text: #151926;
+      --text-secondary: #4a5568;
+      --text-muted: #7b8498;
+      --accent: #e84a27;
+      --accent-soft: rgba(232, 74, 39, 0.10);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.11);
+      --code-bg: #141824;
+      --code-text: #eef1f8;
+      --shadow: 0 8px 28px rgba(16, 22, 38, 0.06);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f1218;
+      --surface: #171b24;
+      --surface-alt: #1e2330;
+      --border: #2a3040;
+      --text: #f3f5f9;
+      --text-secondary: #b5bccd;
+      --text-muted: #7b849a;
+      --accent: #ff5a36;
+      --accent-soft: rgba(255, 90, 54, 0.15);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --code-bg: #0c0e14;
+      --code-text: #e9edf5;
+      --shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ff6a45, #d9381e);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 34px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.18;
+      letter-spacing: -0.4px;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+    }
+
+    .shot-frame {
+      text-align: center;
+    }
+
+    .shot-frame img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+    }
+
+    .shot-caption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 30px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h2 .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Feature cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    /* Code blocks */
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 10px 0 14px;
+    }
+
+    code {
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      color: var(--text);
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    /* Gallery */
+    .gallery-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 12px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 700;
+    }
+
+    td {
+      color: var(--text-secondary);
+    }
+
+    kbd {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 12px 16px;
+      border-radius: 0 12px 12px 0;
+      margin: 14px 0;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .callout.tip {
+      border-left-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    ul, ol {
+      margin: 6px 0 12px;
+      padding-left: 20px;
+      color: var(--text-secondary);
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      margin-top: 28px;
+    }
+
+    /* Responsive (tylko ekran — nie łamie kolumn w PDF/druku A4) */
+    @media screen and (max-width: 780px) {
+      .hero, .grid-2, .grid-3, .gallery-2 {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    /* Print / PDF export rules */
+    @page {
+      size: A4;
+      margin: 12mm 13mm 14mm 13mm;
+    }
+
+    @media print {
+      html, html[data-theme="dark"] {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-alt: #f7f8fb;
+        --border: #dce1eb;
+        --text: #141824;
+        --text-secondary: #374151;
+        --text-muted: #6b7280;
+        --accent: #e84a27;
+        --accent-soft: rgba(232, 74, 39, 0.09);
+        --shadow: none;
+      }
+
+      body {
+        background: #ffffff;
+        font-size: 11.5px;
+        line-height: 1.48;
+      }
+
+      .topbar {
+        display: none;
+      }
+
+      main {
+        max-width: none;
+        padding: 0;
+      }
+
+      .hero {
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 20px;
+        padding: 18px 20px;
+        margin-bottom: 14px;
+        box-shadow: none;
+        border-radius: 14px;
+        break-inside: avoid;
+      }
+
+      .hero h1 {
+        font-size: 26px;
+      }
+
+      section {
+        box-shadow: none;
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        break-inside: avoid;
+      }
+
+      h2 {
+        font-size: 16px;
+        margin-bottom: 10px;
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .grid-2, .gallery-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .card {
+        padding: 11px 12px;
+      }
+
+      .card-title {
+        font-size: 12.5px;
+      }
+
+      .card p {
+        font-size: 11.2px;
+      }
+
+      .shot-frame img {
+        max-height: 270px;
+        box-shadow: none;
+      }
+
+      .hero .shot-frame img {
+        max-height: 290px;
+      }
+
+      table {
+        font-size: 11.5px;
+      }
+
+      th, td {
+        padding: 6px 10px;
+      }
+
+      pre {
+        font-size: 10.5px;
+        padding: 10px 12px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      footer {
+        margin-top: 12px;
+        font-size: 10.5px;
+      }
+
+      .badge, .callout, .card, .stat-pill, kbd, .num {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot">((•))</span>
+        <span>Internet Radio · Instrukcja</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#instalacja">Instalacja</a>
+        <a href="#obsluga">Obsługa</a>
+        <a href="#wyszukiwarka">Wyszukiwarka</a>
+        <a href="#skroty">Skróty</a>
+        <a href="#konfiguracja">Konfiguracja</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <button class="theme-toggle" id="themeBtn" type="button">Motyw: Ciemny</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <div class="hero">
+      <div>
+        <div class="badge">PyQt6 · Qt6 Multimedia (FFmpeg) · GPL-3.0</div>
+        <h1>Internet Radio</h1>
+        <p>
+          Lekka, nowoczesna aplikacja desktopowa na Windows do słuchania radia internetowego
+          bez uruchamiania przeglądarki. Działa dyskretnie w zasobniku systemowym, wyświetla na żywo
+          tytuły utworów i pozwala w kilka sekund znaleźć dowolną stację z całego świata.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-pill"><strong>~56 MB</strong> RAM</div>
+          <div class="stat-pill"><strong>&lt; 0,5%</strong> CPU</div>
+          <div class="stat-pill"><strong>0</strong> zewnętrznych kodeków</div>
+          <div class="stat-pill"><strong>Python 3.10+</strong></div>
+        </div>
+      </div>
+      <div class="shot-frame">
+        <img src="images/full_dark.png" alt="Internet Radio — widok główny w motywie ciemnym" />
+        <div class="shot-caption">Główne okno aplikacji w motywie ciemnym</div>
+      </div>
+    </div>
+
+    <!-- 1. FUNKCJE -->
+    <section id="funkcje">
+      <h2><span class="num">1</span> Najważniejsze możliwości</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">Płynny bufor ICY</div>
+          <p>Jedno połączenie ze stacją z lokalnym buforem audio (~2–3 s) wycinającym ramki ICY w locie — bez przycinek i bez odpytywania serwera co kilka sekund.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Metadane na żywo</div>
+          <p>Wyświetlanie aktualnego utworu (z polskimi znakami), płynne przewijanie długich tytułów oraz kopiowanie nazwy piosenki jednym kliknięciem.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Wyszukiwarka online</div>
+          <p>Dostęp do katalogu Radio Browser (dziesiątki tysięcy stacji) z filtrami kraju, gatunku oraz odsłuchem na żywo przed dodaniem do listy.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Zasobnik systemowy</div>
+          <p>Zamknięcie (<code>X</code>) i minimalizacja chowają okno przy zegarze bez przerywania dźwięku. Menu PPM pozwala przełączać stacje i wyciszać audio.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Tryb mini-odtwarzacza</div>
+          <p>Kompaktowy pasek na róg pulpitu z opcją przypięcia <strong>Zawsze na wierzchu</strong> oraz pełnym sterowaniem głośnością i stacjami.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Motyw Ciemny i Jasny</div>
+          <p>Przełączanie jednym kliknięciem (<code>Ctrl+T</code>) z natywną synchronizacją paska tytułu Windows 10/11 i ostrymi ikonami HiDPI.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INSTALACJA -->
+    <section id="instalacja">
+      <h2><span class="num">2</span> Wymagania i instalacja</h2>
+      <p>
+        Aplikacja nie wymaga instalowania VLC ani zewnętrznych pakietów FFmpeg — wszystko,
+        czego potrzebuje do dekodowania MP3, AAC, OGG, FLAC oraz strumieni HLS (<code>.m3u8</code>),
+        znajduje się w pakiecie <code>PyQt6</code>.
+      </p>
+      <ol>
+        <li>Zainstaluj <strong>Python 3.10 lub nowszy</strong> (z zaznaczoną opcją <em>Add Python to PATH</em>).</li>
+        <li>Pobierz kod projektu i zainstaluj zależności w środowisku wirtualnym (PowerShell):</li>
+      </ol>
+      <pre><code>git clone &lt;adres-repozytorium&gt;
+cd Internet_Radio
+
+python -m venv .venv
+.\.venv\Scripts\pip.exe install -r requirements.txt</code></pre>
+
+      <h3>Uruchamianie</h3>
+      <ul>
+        <li><strong>Bez okna konsoli (zalecane na Windows):</strong> kliknij dwukrotnie <code>run.bat</code> lub utwórz do niego skrót na Pulpicie / w menu Start.</li>
+        <li><strong>Z terminala:</strong> <code>.\.venv\Scripts\python.exe main.py</code></li>
+      </ul>
+
+      <div class="callout tip">
+        <strong>Pojedyncza instancja:</strong> jeśli radio działa już w zasobniku systemowym, ponowne kliknięcie <code>run.bat</code> nie uruchomi drugiej kopii — po prostu przywróci działające okno na wierzch.
+      </div>
+    </section>
+
+    <!-- 3. OBSŁUGA I TRYBY -->
+    <section id="obsluga" class="page-break">
+      <h2><span class="num">3</span> Widoki i codzienna obsługa</h2>
+      <div class="gallery-2">
+        <div class="shot-frame">
+          <img src="images/full_light.png" alt="Motyw jasny" />
+          <div class="shot-caption">Tryb pełny w motywie jasnym</div>
+        </div>
+        <div>
+          <div class="shot-frame" style="margin-bottom: 18px;">
+            <img src="images/compact_dark.png" alt="Tryb kompaktowy mini-odtwarzacz" />
+            <div class="shot-caption">Tryb kompaktowy z przypięciem „Zawsze na wierzchu”</div>
+          </div>
+          <h3>Sterowanie w oknie</h3>
+          <ul>
+            <li><strong>Przełączanie stacji:</strong> kliknij dowolną stację na liście lub użyj przycisków <strong>Poprzednia / Następna</strong>.</li>
+            <li><strong>Zmiana kolejności:</strong> chwyć stację na liście i przeciągnij ją w górę lub w dół (<em>drag &amp; drop</em>).</li>
+            <li><strong>Głośność:</strong> przesuwaj suwak, klikaj bezpośrednio w wybrane miejsce na pasku lub kręć <strong>rolką myszy</strong> nad suwakiem.</li>
+            <li><strong>Kopiowanie utworu:</strong> kliknij na przewijany tytuł utworu pod nazwą stacji — tytuł trafi do schowka.</li>
+            <li><strong>Zamykanie vs zasobnik:</strong> przycisk <code>X</code> chowa okno do zasobnika. Aby całkowicie wyłączyć aplikację, kliknij prawym przyciskiem ikonę radia przy zegarze i wybierz <strong>Zamknij aplikację</strong> (lub użyj <kbd>Ctrl</kbd>+<kbd>Q</kbd>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. WYSZUKIWARKA I WŁASNE STACJE -->
+    <section id="wyszukiwarka">
+      <h2><span class="num">4</span> Wyszukiwanie i dodawanie własnych stacji</h2>
+      <div class="gallery-2">
+        <div class="shot-frame">
+          <img src="images/search_dark.png" alt="Wyszukiwarka stacji Radio Browser" />
+          <div class="shot-caption">Wyszukiwarka stacji online (Ctrl+F) z odsłuchem na żywo</div>
+        </div>
+        <div class="shot-frame">
+          <img src="images/station_dialog_dark.png" alt="Dialog dodawania własnej stacji" />
+          <div class="shot-caption">Ręczne dodawanie lub edycja stacji (Ctrl+N) z testem URL</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 16px;">
+        <div class="card">
+          <div class="card-title">Wyszukiwarka online (przycisk „Szukaj”)</div>
+          <p>
+            Po otwarciu automatycznie ładuje najpopularniejsze stacje w Polsce. Możesz wpisać nazwę,
+            zmienić kraj (w tym <em>Wszystkie kraje</em>) albo kliknąć pigułkę gatunku.
+            Przycisk <strong>▶</strong> pozwala posłuchać stacji przed dodaniem, a <strong>+ Dodaj</strong> od razu zapisuje ją na Twojej liście.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-title">Własny adres URL (przycisk „+ Własna”)</div>
+          <p>
+            Obsługuje bezpośrednie adresy strumieni MP3, AAC, OGG, FLAC, HLS (<code>.m3u8</code>)
+            oraz pliki playlist <code>.pls</code> i <code>.m3u</code>. Przycisk <strong>Testuj strumień</strong>
+            sprawdza połączenie, wykrywa bitrate i potrafi automatycznie uzupełnić nazwę stacji.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SKRÓTY KLAWISZOWE -->
+    <section id="skroty" class="page-break">
+      <h2><span class="num">5</span> Skróty klawiszowe</h2>
+      <p>Skróty działają, gdy okno aplikacji jest aktywne:</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 34%;">Skrót</th>
+            <th>Działanie</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>Spacja</kbd></td><td>Odtwarzaj / Zatrzymaj</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Wycisz / Odcisz dźwięk</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd></td><td>Zwiększ / zmniejsz głośność o 5%</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>←</kbd> / <kbd>→</kbd></td><td>Poprzednia / Następna stacja</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Otwórz wyszukiwarkę stacji online</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>N</kbd></td><td>Dodaj własną stację (URL)</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>M</kbd></td><td>Przełącz tryb kompaktowy / pełny</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>T</kbd></td><td>Przełącz motyw Ciemny / Jasny</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Q</kbd></td><td>Zamknij aplikację całkowicie</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 6. KONFIGURACJA -->
+    <section id="konfiguracja">
+      <h2><span class="num">6</span> Plik konfiguracyjny (config.json)</h2>
+      <p>
+        Wszystkie stacje oraz ustawienia (głośność, motyw, tryb kompaktowy, pozycja okna) są zapisywane
+        automatycznie w pliku <code>config.json</code>. Zapis odbywa się atomowo (przez plik tymczasowy),
+        więc nagłe wyłączenie komputera nie uszkodzi listy stacji. Wzorcowa struktura (<code>config.example.json</code>):
+      </p>
+      <pre><code>{
+  "volume": 70,
+  "muted": false,
+  "autoplay": true,
+  "stations": [
+    { "name": "Radio 357", "url": "https://stream.radio357.pl/" },
+    { "name": "Radio RAM", "url": "http://stream4.nadaje.com:9220/ram" },
+    { "name": "Radio Wrocław", "url": "http://stream4.nadaje.com:9240/prw" }
+  ],
+  "last_station": 0,
+  "theme": "dark",
+  "compact_mode": false,
+  "always_on_top": false
+}</code></pre>
+      <p>Jeśli nie chcesz automatycznego uruchamiania muzyki zaraz po starcie programu, zmień <code>"autoplay": false</code>.</p>
+    </section>
+
+    <!-- 7. FAQ / ROZWIĄZYWANIE PROBLEMÓW -->
+    <section id="faq">
+      <h2><span class="num">7</span> Najczęstsze pytania (FAQ)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Dlaczego ikona zniknęła z paska zadań?</div>
+          <p>Okno zostało zminimalizowane do zasobnika systemowego (ikona przy zegarze — może być ukryta pod strzałką <code>^</code> w Windows). Kliknij ikonę radia, aby przywrócić okno.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Stacja gra, ale nie pokazuje tytułu utworu</div>
+          <p>Nie każda rozgłośnia wysyła metadane ICY (<code>StreamTitle</code>) w strumieniu audio. W takiej sytuacji aplikacja wyświetla komunikat o transmisji na żywo bez metadanych.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Co dzieje się przy chwilowym zaniku internetu?</div>
+          <p>Odtwarzacz automatycznie próbuje wznowić połączenie do 5 razy z rosnącym odstępem czasu (2 s, 4 s, 8 s, 12 s, 15 s), pokazując postęp na pasku statusu.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Jak uruchomić aplikację wraz ze startem Windows?</div>
+          <p>Naciśnij <kbd>Win</kbd>+<kbd>R</kbd>, wpisz <code>shell:startup</code> i wrzuć tam skrót do pliku <code>run.bat</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Internet Radio · Open Source (GNU GPL v3.0) · Dokumentacja użytkownika
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const btn = document.getElementById("themeBtn");
+      const root = document.documentElement;
+      function syncLabel() {
+        const dark = root.getAttribute("data-theme") === "dark";
+        btn.textContent = dark ? "Motyw: Jasny" : "Motyw: Ciemny";
+      }
+      btn.addEventListener("click", function () {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        syncLabel();
+      });
+      syncLabel();
+    })();
+  </script>
+</body>
+</html>

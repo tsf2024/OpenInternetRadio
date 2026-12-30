@@ -1,0 +1,137 @@
+name: Build & Release Windows Installer
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Numer wersji wydania (np. 2.0.0 — utworzy tag i Release v2.0.0)"
+        required: true
+        default: "2.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows Installer & Portable ZIP
+    runs-on: windows-latest
+
+    steps:
+      - name: Pobierz kod repozytorium
+        uses: actions/checkout@v4
+
+      - name: Ustal numer wersji i tag wydania
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $ver = "${{ inputs.version }}".Trim().TrimStart("v")
+            $tag = "v$ver"
+          } else {
+            $tag = "${{ github.ref_name }}"
+            $ver = $tag.TrimStart("v")
+          }
+          if (-not $ver) { $ver = "2.0.0"; $tag = "v2.0.0" }
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Building release $tag (version $ver)"
+
+      - name: Skonfiguruj Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Zainstaluj zależności i PyInstaller
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Zweryfikuj ikonę aplikacji (assets/app.ico)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "assets/app.ico")) {
+            python packaging/make_icon.py
+          }
+
+      - name: Zbuduj aplikację Windows przez PyInstaller
+        shell: pwsh
+        run: |
+          pyinstaller --clean --noconfirm packaging/InternetRadio.spec
+          if (-not (Test-Path "dist/InternetRadio/InternetRadio.exe")) {
+            throw "Nie utworzono pliku dist/InternetRadio/InternetRadio.exe"
+          }
+          $mm = Get-ChildItem "dist/InternetRadio" -Recurse -Filter "ffmpegmediaplugin.dll"
+          if (-not $mm) {
+            throw "Brak ffmpegmediaplugin.dll w paczce — odtwarzanie audio nie zadziała"
+          }
+          Write-Host "Znaleziono plugin audio: $($mm.FullName)"
+
+      - name: Przygotuj wersję Portable (ZIP)
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          New-Item -ItemType Directory -Force -Path "release-assets" | Out-Null
+          $portableDir = "dist/InternetRadio-Portable"
+          if (Test-Path $portableDir) { Remove-Item -Recurse -Force $portableDir }
+          Copy-Item -Recurse "dist/InternetRadio" $portableDir
+          # Plik portable.flag powoduje zapisywanie config.json obok InternetRadio.exe
+          New-Item -ItemType File -Force -Path "$portableDir/portable.flag" | Out-Null
+          Copy-Item "LICENSE" "$portableDir/LICENSE"
+          if (Test-Path "docs/instrukcja.pdf") {
+            Copy-Item "docs/instrukcja.pdf" "$portableDir/instrukcja.pdf"
+          }
+          $zipPath = "release-assets/InternetRadio-Portable-$ver.zip"
+          Compress-Archive -Path "$portableDir/*" -DestinationPath $zipPath -Force
+          Write-Host "Utworzono $zipPath"
+
+      - name: Zbuduj instalator Windows (Inno Setup)
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "/DMyAppVersion=$ver" "packaging/installer.iss"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup zakończył się błędem: $LASTEXITCODE"
+          }
+          $setupExe = "release-assets/InternetRadio-Setup-$ver.exe"
+          if (-not (Test-Path $setupExe)) {
+            throw "Nie utworzono instalatora $setupExe"
+          }
+          Write-Host "Utworzono $setupExe"
+
+      - name: Dołącz instrukcję PDF i sumy kontrolne SHA-256
+        shell: pwsh
+        run: |
+          if (Test-Path "docs/instrukcja.pdf") {
+            Copy-Item "docs/instrukcja.pdf" "release-assets/instrukcja.pdf"
+          }
+          Get-ChildItem "release-assets" -File | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          } | Out-File -Encoding utf8NoBOM "release-assets/SHA256SUMS.txt"
+          Get-Content "release-assets/SHA256SUMS.txt"
+
+      - name: Opublikuj wydanie w GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Internet Radio ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          body: |
+            ### Pobieranie (Windows 64-bit)
+            - **`InternetRadio-Setup-${{ steps.meta.outputs.version }}.exe`** — klasyczny instalator Windows (skrót w menu Start, opcjonalny skrót na Pulpicie i autostart, brak wymogu instalowania Pythona).
+            - **`InternetRadio-Portable-${{ steps.meta.outputs.version }}.zip`** — wersja przenośna (rozpakuj i uruchom `InternetRadio.exe`; konfiguracja `config.json` zapisywana obok pliku).
+            - **`instrukcja.pdf`** — pełna instrukcja obsługi ze zrzutami ekranu.
+          files: |
+            release-assets/InternetRadio-Setup-${{ steps.meta.outputs.version }}.exe
+            release-assets/InternetRadio-Portable-${{ steps.meta.outputs.version }}.zip
+            release-assets/instrukcja.pdf
+            release-assets/SHA256SUMS.txt

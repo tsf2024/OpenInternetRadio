@@ -1,0 +1,25 @@
+# Środowisko wirtualne Pythona
+.venv/
+venv/
+env/
+
+# Cache Pythona
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Prywatna konfiguracja użytkownika (tworzona automatycznie przy uruchomieniu)
+config.json
+*.json.tmp
+
+# Build / dystrybucja
+build/
+dist/
+release-assets/
+*.egg-info/
+
+# IDE i pliki systemowe
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
