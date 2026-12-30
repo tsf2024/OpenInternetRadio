@@ -113,10 +113,12 @@ jobs:
           if (Test-Path "docs/instrukcja.pdf") {
             Copy-Item "docs/instrukcja.pdf" "release-assets/instrukcja.pdf"
           }
-          Get-ChildItem "release-assets" -File | ForEach-Object {
-            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$hash  $($_.Name)"
-          } | Out-File -Encoding utf8NoBOM "release-assets/SHA256SUMS.txt"
+          $files = Get-ChildItem "release-assets" -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" }
+          $lines = foreach ($f in $files) {
+            $hash = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($f.Name)"
+          }
+          $lines | Out-File -Encoding utf8NoBOM "release-assets/SHA256SUMS.txt"
           Get-Content "release-assets/SHA256SUMS.txt"
 
       - name: Opublikuj wydanie w GitHub Releases
